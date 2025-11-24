@@ -1,23 +1,23 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-interface AuthUser {
+interface User {
   id: string;
   username: string;
   email: string;
   role: string;
 }
 
-interface AuthState {
-  user: AuthUser | null;
+interface AuthStore {
+  user: User | null;
   token: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
-  setAuth: (user: AuthUser, token: string, refreshToken: string) => void;
+  setAuth: (user: User, token: string, refreshToken: string) => void;
   clearAuth: () => void;
 }
 
-export const useAuthStore = create<AuthState>()(
+export const useAuthStore = create<AuthStore>()(
   persist(
     (set) => ({
       user: null,
@@ -25,24 +25,34 @@ export const useAuthStore = create<AuthState>()(
       refreshToken: null,
       isAuthenticated: false,
 
-      setAuth: (user, token, refreshToken) =>
+      setAuth: (user, token, refreshToken) => {
+        localStorage.setItem('auth_token', token);
+        localStorage.setItem('refresh_token', refreshToken);
         set({
           user,
           token,
           refreshToken,
           isAuthenticated: true,
-        }),
+        });
+      },
 
-      clearAuth: () =>
+      clearAuth: () => {
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('refresh_token');
         set({
           user: null,
           token: null,
           refreshToken: null,
           isAuthenticated: false,
-        }),
+        });
+      },
     }),
     {
-      name: 'auth-store',
+      name: 'auth-storage',
+      partialize: (state) => ({
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+      }),
     }
   )
 );

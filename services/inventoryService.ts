@@ -12,8 +12,12 @@ export const inventoryService = {
     return apiClient.get<Product>(`/inventory/products/${productId}`);
   },
 
-  async createProduct(data: Omit<Product, 'id'>) {
+  async createProduct(data: Omit<Product, 'id' | 'created_at'>) {
     return apiClient.post<Product>('/inventory/products', data);
+  },
+
+  async updateProduct(productId: string, data: Partial<Product>) {
+    return apiClient.put<Product>(`/inventory/products/${productId}`, data);
   },
 
   async getInventoryMovements(productId: string, page: number = 1, limit: number = 20) {
